@@ -1,0 +1,45 @@
+{
+  "name": "datachecker",
+  "version": "1.0.0",
+  "main": "src/main/main.js",
+  "scripts": {
+    "start": "electron .",
+    "pack:win": "electron-builder --win --x64 --dir",
+    "dist:win": "electron-builder --win --x64",
+    "portable:win": "electron-packager . \"Data Checker\" --platform=win32 --arch=x64 --out=dist --overwrite --asar --prune=true",
+    "portable:win:zip": "npm run portable:win && powershell -NoProfile -Command \"& { $zip = 'dist\\\\Data Checker-win32-x64.zip'; $src = 'dist\\\\Data Checker-win32-x64\\\\*'; if (Test-Path -LiteralPath $zip) { Remove-Item -LiteralPath $zip -Force }; Compress-Archive -Path $src -DestinationPath $zip }\"",
+    "portable:mac": "electron-packager . \"Data Checker\" --platform=darwin --arch=arm64,x64 --out=dist --overwrite --asar --prune=true"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "description": "Data Checker - standalone dataset prep app",
+  "productName": "Data Checker",
+  "build": {
+    "appId": "com.datachecker.desktop",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "src/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true
+    }
+  },
+  "devDependencies": {
+    "@electron/packager": "^18.4.4",
+    "electron": "^41.1.0",
+    "electron-builder": "^26.8.1"
+  }
+}

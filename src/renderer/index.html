@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Checker</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <section class="card avatar-creation-shell">
+      <div class="avatar-creation-layout">
+        <section class="avatar-creation-panel avatar-creation-left">
+          <header class="avatar-creation-head">
+            <div class="avatar-creation-title-row">
+              <div class="dc-title-wrap">
+                <h2>DATA CHECKER</h2>
+              </div>
+            </div>
+          </header>
+
+          <div class="dc-left-stack">
+            <section class="card dc-card dc-upload-card avatar-upload-block" aria-label="Téléversement d’images">
+              <div class="avatar-upload-head">
+                <span class="avatar-upload-label">Images du dataset</span>
+                <span id="avatarImageCountText" class="avatar-upload-count">0 image sélectionnée</span>
+              </div>
+              <div
+                id="avatarUploadDropzone"
+                class="avatar-upload-dropzone"
+                role="button"
+                tabindex="0"
+                aria-label="Glissez-déposez des images ici ou choisissez des images"
+              >
+                <div class="avatar-upload-title">Déposez des images ici ou cliquez pour importer</div>
+                <div class="avatar-upload-helper">Meilleurs résultats : 15 à 40 photos JPG/PNG de la même personne.</div>
+                <div class="dc-upload-actions">
+                  <div id="avatarUploadCountHint" class="avatar-upload-count-hint">0 fichier sélectionné</div>
+                  <button id="avatarChooseImagesBtn" class="scraped-btn scraped-btn-primary dc-choose-btn" type="button">Choisir des images</button>
+                </div>
+                <div class="avatar-upload-types">Formats pris en charge : JPG, JPEG, PNG uniquement. Rien ne quitte votre machine.</div>
+              </div>
+              <div id="avatarUploadError" class="meta-line avatar-upload-error hidden" aria-live="polite"></div>
+            </section>
+
+            <section class="card dc-card dc-preview-card" aria-label="Aperçu">
+              <div class="dc-card-head">
+                <div class="dc-card-title">Aperçu</div>
+                <div class="dc-card-subtitle">Vérifiez doublons, flou, angles et variété.</div>
+              </div>
+              <div id="avatarPreviewGrid" class="avatar-preview-grid" aria-label="Grille d’aperçu des images">
+                <div class="avatar-preview-empty" id="avatarPreviewEmpty">
+                  <strong>Aucune image pour le moment</strong>
+                  <span>Ajoutez des fichiers pour prévisualiser votre dataset ici.</span>
+                </div>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <aside class="avatar-creation-panel avatar-creation-right">
+          <section class="avatar-instructions-box">
+            <div class="dc-right-head">
+              <h3>Contrôle du dataset</h3>
+              <div class="avatar-quality-score">
+                <strong id="avatarDatasetQualityScoreText">-- / 100</strong>
+                <span id="avatarDatasetQualityScoreLabel" class="avatar-quality-score-label">—</span>
+              </div>
+            </div>
+
+            <div class="dc-section">
+              <div class="dc-section-title">Conseils</div>
+              <ul class="avatar-instructions-list">
+                <li>Utilisez 15 à 40 images</li>
+                <li>Formats pris en charge : jpg, jpeg, png uniquement</li>
+                <li>Assurez-vous que le visage est clairement visible</li>
+                <li>Utilisez différents angles</li>
+                <li>Évitez les images floues</li>
+                <li>Évitez les doublons</li>
+                <li>La même personne doit être présente sur toutes les images</li>
+              </ul>
+            </div>
+
+            <div class="avatar-quality-divider" aria-hidden="true"></div>
+
+            <div class="dc-section">
+              <div class="dc-section-title">Checklist</div>
+
+              <div class="dc-vision-row">
+                <div class="meta-line" id="visionStatusText">Vérification de Vision…</div>
+                <button class="scraped-btn scraped-btn-ghost" type="button" id="visionSettingsBtn">Clé API OpenAI</button>
+              </div>
+
+              <div id="avatarDatasetQualityChecklist" class="avatar-quality-checklist" aria-live="polite">
+                <div class="avatar-quality-row" data-check-key="image_count">
+                  <span class="avatar-quality-dot is-muted" aria-hidden="true"></span>
+                  <span class="avatar-quality-label">Nombre d’images</span>
+                  <span class="avatar-quality-detail">Aucun dataset pour le moment</span>
+                </div>
+                <div class="avatar-quality-row" data-check-key="formats">
+                  <span class="avatar-quality-dot is-muted" aria-hidden="true"></span>
+                  <span class="avatar-quality-label">Formats pris en charge</span>
+                  <span class="avatar-quality-detail">—</span>
+                </div>
+                <div class="avatar-quality-row" data-check-key="resolution">
+                  <span class="avatar-quality-dot is-muted" aria-hidden="true"></span>
+                  <span class="avatar-quality-label">Résolution</span>
+                  <span class="avatar-quality-detail">—</span>
+                </div>
+                <div class="avatar-quality-row" data-check-key="one_person">
+                  <span class="avatar-quality-dot is-muted" aria-hidden="true"></span>
+                  <span class="avatar-quality-label">Une seule personne</span>
+                  <span class="avatar-quality-detail">—</span>
+                </div>
+                <div class="avatar-quality-row" data-check-key="duplicates">
+                  <span class="avatar-quality-dot is-muted" aria-hidden="true"></span>
+                  <span class="avatar-quality-label">Aucun doublon</span>
+                  <span class="avatar-quality-detail">—</span>
+                </div>
+                <div class="avatar-quality-row" data-check-key="angles">
+                  <span class="avatar-quality-dot is-muted" aria-hidden="true"></span>
+                  <span class="avatar-quality-label">Variété d’angles</span>
+                  <span class="avatar-quality-detail">—</span>
+                </div>
+                <div class="avatar-quality-row" data-check-key="blur">
+                  <span class="avatar-quality-dot is-muted" aria-hidden="true"></span>
+                  <span class="avatar-quality-label">Qualité de netteté</span>
+                  <span class="avatar-quality-detail">—</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="avatar-quality-divider" aria-hidden="true"></div>
+
+            <div class="dc-section">
+              <div class="dc-section-title">Export</div>
+              <div class="card dc-export-card">
+                <div class="dc-export-head">
+                  <span class="meta-line" id="exportStatusText">Prêt.</span>
+                </div>
+                <div class="export-grid">
+                  <label class="settings-field" style="min-width:0;">
+                    <span>Nom de base du dataset</span>
+                    <input id="exportBaseName" type="text" placeholder="sujet" autocomplete="off" />
+                  </label>
+                  <label class="settings-field" style="min-width:0;">
+                    <span>Mot déclencheur</span>
+                    <input id="exportTriggerWord" type="text" placeholder="optionnel" autocomplete="off" />
+                  </label>
+                </div>
+                <!-- Kept for logic compatibility, but removed from UI as requested -->
+                <input id="exportCaptionPrefix" type="text" value="" autocomplete="off" class="hidden" />
+                <div class="dc-export-actions">
+                  <button class="scraped-btn scraped-btn-primary" type="button" id="exportBtn" disabled>Exporter</button>
+                </div>
+              </div>
+            </div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <div class="modal hidden" id="visionModal" role="dialog" aria-modal="true" aria-label="Paramètres Vision">
+      <div class="modal-backdrop" id="visionModalBackdrop"></div>
+      <div class="modal-content avatar-quality-modal-content">
+        <div class="avatar-quality-modal-head">
+          <div>
+            <h3 class="avatar-quality-modal-title">OpenAI Vision</h3>
+            <div class="avatar-quality-modal-subtitle" id="visionStorageHint">Stockée localement.</div>
+          </div>
+          <button class="modal-close scraped-btn scraped-btn-ghost" type="button" id="visionModalClose" aria-label="Fermer">×</button>
+        </div>
+        <div style="margin-top:10px;">
+          <label class="settings-field">
+            <span>Clé API</span>
+            <input id="openaiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
+          </label>
+          <div class="meta-line avatar-upload-error hidden" id="visionKeyError" aria-live="polite"></div>
+          <div class="avatar-actions-row" style="margin-top:10px; justify-content:flex-end;">
+            <button class="scraped-btn scraped-btn-danger" type="button" id="clearKeyBtn">Effacer</button>
+            <button class="scraped-btn scraped-btn-primary" type="button" id="saveKeyBtn">Enregistrer</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal hidden" id="duplicatesModal" role="dialog" aria-modal="true" aria-label="Doublons détectés">
+      <div class="modal-backdrop" id="duplicatesModalBackdrop"></div>
+      <div class="modal-content avatar-quality-modal-content">
+        <div class="avatar-quality-modal-head">
+          <div>
+            <h3 class="avatar-quality-modal-title">Doublons détectés</h3>
+            <div class="avatar-quality-modal-subtitle">Supprimez les doublons / quasi-doublons du dataset.</div>
+          </div>
+          <button class="modal-close scraped-btn scraped-btn-ghost" type="button" id="duplicatesModalClose" aria-label="Fermer">×</button>
+        </div>
+
+        <div class="meta-line" id="duplicatesModalHint" style="margin-top:10px;">—</div>
+        <div class="dc-dup-list" id="duplicatesModalList" style="margin-top:10px;"></div>
+      </div>
+    </div>
+
+    <template id="imageTileTemplate">
+      <div class="avatar-preview-item">
+        <div class="avatar-preview-thumb">
+          <img alt="" />
+          <button class="scraped-btn scraped-btn-danger avatar-preview-remove" type="button">Retirer</button>
+        </div>
+        <div class="avatar-preview-name" title=""></div>
+      </div>
+    </template>
+
+    <script src="./renderer.js" type="module"></script>
+  </body>
+</html>
+
